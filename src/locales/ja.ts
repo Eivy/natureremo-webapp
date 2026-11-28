@@ -74,7 +74,7 @@ const ja = {
     TV_top: '',
     TV_right: '',
     TV_bottom: '',
-    TV_ok: '',
+    TV_ok: '決定',
     TV_volume_up: '',
     TV_volume_down: '',
     TV_blue: '',

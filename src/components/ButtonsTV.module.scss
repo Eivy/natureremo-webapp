@@ -1,10 +1,91 @@
+// .button 1つ分の幅 (Button.module.scss の $size と同じ)
+$buttonSize: min(20vmin, 200px);
+
 .buttons_tv {
+  width: 100%;
+  // 実際のテレビのリモコンに近い配置にする。グループは ButtonsTV.tsx の LAYOUT 参照
   .buttons {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .top, .input, .menu, .colors, .numbers, .playback, .record {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    align-items: center;
+  }
+  .top, .input, .menu, .colors {
+    grid-template-columns: repeat(4, auto);
+  }
+  // 数字キーはリモコンと同じ 3 列
+  .numbers {
+    grid-template-columns: repeat(3, auto);
+  }
+  // 5 列は画面幅と同じ幅になるため、横幅が足りないとき (画面より狭いコンテナなど) は折り返す
+  .playback {
+    grid-template-columns: repeat(auto-fit, minmax($buttonSize, $buttonSize));
+  }
+  .record {
+    grid-template-columns: repeat(3, auto);
+  }
+  .main {
+    display: flex;
     flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    // チャンネルキーと音量キーはリモコンと同じく上下に並べ、十字キーを挟む
+    .channel, .volume {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .direction {
+      // 十字キーは他のキーより小さめにするとリモコンらしい見た目になる
+      $pad-size: min(15vmin, 150px);
+      $pad-width: calc(#{$pad-size} - .2rem);
+      display: grid;
+      grid-template-areas:
+        ". arrow_top ."
+        "arrow_left arrow_center arrow_right"
+        ". arrow_bottom .";
+      justify-items: center;
+      align-items: center;
+      // 十字キーは一つのかたまりに見えるよう間隔を詰める
+      > div {
+        width: $pad-size;
+        height: auto;
+        margin: 0 .1rem;
+        > button {
+          width: $pad-width;
+          height: $pad-width;
+        }
+      }
+      .arrow_top {
+        grid-area: arrow_top;
+      }
+      .arrow_left {
+        grid-area: arrow_left;
+      }
+      .arrow_center {
+        grid-area: arrow_center;
+      }
+      .arrow_right {
+        grid-area: arrow_right;
+      }
+      .arrow_bottom {
+        grid-area: arrow_bottom;
+      }
+    }
+  }
+  .other {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .signals {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
   }
 }

@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@solidjs/testing-library';
 import { vi } from 'vitest';
 import ButtonsTV from '../../components/ButtonsTV';
+import styles from '../../components/ButtonsTV.module.scss';
 
 const tvButtons: RemoAPI.Button[] = [
   { name: "power", image: "ico_io", label: "TV_power" },
@@ -73,6 +74,75 @@ test('test buttons count', () => {
   const data: RemoAPI.Appliance = { id: "test", type: "TV", tv: { buttons: tvButtons }, signals: [] };
   const { container } = render(() => <ButtonsTV appliance={data} />);
   expect(container.querySelectorAll('button').length).toBe(48);
+});
+
+// 配置の確認は翻訳もアイコンにも依存しないテスト用ラベルで行う
+const layoutButtons = (names: string[]): RemoAPI.Button[] =>
+  names.map((name) => ({ name, image: "", label: `test_${name}` }));
+
+const renderTV = (buttons: RemoAPI.Button[]) =>
+  render(() => <ButtonsTV appliance={{ id: "test", type: "TV", tv: { buttons }, signals: [] }} />);
+
+const groupSize = (container: HTMLElement, group: string) =>
+  container.querySelectorAll(`.${group} > div`).length;
+
+// 各ボタンのアイコン (Icons.Text) に描画されたラベル
+const labelsIn = (container: HTMLElement, group: string) =>
+  Array.from(container.querySelectorAll(`.${group} > div > button svg text`)).map((v) => v.textContent);
+
+test('volume and channel buttons are stacked like a remote', () => {
+  // API が違う順で返してもリモコンと同じ順になる
+  const { container } = renderTV(layoutButtons(['vol-down', 'ch-down', 'vol-up', 'ch-up']));
+  expect(labelsIn(container, styles.volume)).toEqual(['test_vol-up', 'test_vol-down']);
+  expect(labelsIn(container, styles.channel)).toEqual(['test_ch-up', 'test_ch-down']);
+  // 音量とチャンネルは十字キーの左右に来る
+  const main = container.querySelector(`.${styles.main}`)!;
+  expect(main.children[0]).toBe(container.querySelector(`.${styles.channel}`));
+  expect(main.children[1]).toBe(container.querySelector(`.${styles.direction}`));
+  expect(main.children[2]).toBe(container.querySelector(`.${styles.volume}`));
+});
+
+test('direction buttons form a cross with ok in the center', () => {
+  const { container } = renderTV(layoutButtons(['right', 'down', 'ok', 'left', 'up']));
+  const cells = Array.from(container.querySelectorAll(`.${styles.direction} > div`));
+  expect(cells.length).toBe(5);
+  // 5 つとも十字のマスに配置されている (自動配置に任せていない)
+  const arrowCells = [styles.arrow_top, styles.arrow_left, styles.arrow_center, styles.arrow_right, styles.arrow_bottom];
+  expect(cells.filter((v) => arrowCells.some((cell) => v.classList.contains(cell))).length).toBe(5);
+  arrowCells.forEach((cell) => expect(cells.filter((v) => v.classList.contains(cell)).length).toBe(1));
+  // 決定ボタンが十字の中央
+  const center = cells.find((v) => v.classList.contains(styles.arrow_center))!;
+  expect(center.querySelector('svg text')!.textContent).toBe('test_ok');
+});
+
+test('standard buttons are all placed in the remote layout', () => {
+  const data: RemoAPI.Appliance = { id: "test", type: "TV", tv: { buttons: tvButtons }, signals: [] };
+  const { container } = render(() => <ButtonsTV appliance={data} />);
+  // 全てのボタンがグループのどれかに入り、其它には何も残らない
+  const sizes: [string, number][] = [
+    [styles.top, 4], [styles.input, 4], [styles.channel, 2], [styles.volume, 2],
+    [styles.menu, 7], [styles.colors, 4], [styles.numbers, 12],
+    [styles.playback, 5], [styles.record, 3], [styles.direction, 5],
+  ];
+  sizes.forEach(([group, size]) => expect(groupSize(container, group)).toBe(size));
+  expect(container.querySelector(`.${styles.other}`)).toBeNull();
+});
+
+test('buttons are grouped by label when the name differs', () => {
+  // 機種によってボタン名が変わる場合は label (TV_*) でグループに入る
+  const { container } = renderTV([
+    { name: "volume_up", image: "", label: "TV_volume_up" },
+    { name: "volume_down", image: "", label: "TV_volume_down" },
+    { name: "channel_up", image: "", label: "TV_next_channel" },
+  ]);
+  expect(labelsIn(container, styles.volume)).toEqual(['TV_volume_up', 'TV_volume_down']);
+  expect(labelsIn(container, styles.channel)).toEqual(['TV_next_channel']);
+});
+
+test('buttons out of the layout are still shown', () => {
+  const { container } = renderTV([...tvButtons, { name: "exit", image: "", label: "test_exit" }]);
+  expect(groupSize(container, styles.other)).toBe(1);
+  expect(labelsIn(container, styles.other)).toEqual(['test_exit']);
 });
 
 test('test signals', () => {
