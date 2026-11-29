@@ -24,8 +24,8 @@ const LAYOUT: { [group: string]: string[] } = {
   menu: ['back', 'TV_back', 'home', 'TV_home', 'display', 'TV_display_change', 'd', 'TV_data', 'subtitle', 'TV_subtitle', 'option', 'TV_option', 'rec-list', 'TV_rec_list'],
   colors: ['blue', 'TV_blue', 'green', 'TV_green', 'red', 'TV_red', 'yellow', 'TV_yellow'],
   numbers: [...numberedKeys('ch-', 12), ...numberedKeys('TV_', 12)],
-  playback: ['prev', 'TV_previous', 'fast-rewind', 'TV_fast_rewind', 'play', 'TV_play', 'fast-forward', 'TV_fast_forward', 'next', 'TV_next'],
-  record: ['record', 'TV_record', 'pause', 'TV_pause', 'stop', 'TV_stop'],
+  // 前・早戻し・早送り・次 / 再生・一時停止・停止・録画 の 2 列
+  playback: ['prev', 'TV_previous', 'fast-rewind', 'TV_fast_rewind', 'fast-forward', 'TV_fast_forward', 'next', 'TV_next', 'play', 'TV_play', 'pause', 'TV_pause', 'stop', 'TV_stop', 'record', 'TV_record'],
 };
 
 // 方向キーは十字に並べ、中央へ決定ボタンを置く。マス名は ButtonsTV.module.scss の grid-area に対応する
@@ -112,7 +112,6 @@ export default function ButtonsTV(props: Props) {
           <div class={styles.colors}>{renderGroup('colors')}</div>
           <div class={styles.numbers}>{renderGroup('numbers')}</div>
           <div class={styles.playback}>{renderGroup('playback')}</div>
-          <div class={styles.record}>{renderGroup('record')}</div>
           <Show when={layout().groups.other.length > 0}>
             <div class={styles.other}>{renderGroup('other')}</div>
           </Show>

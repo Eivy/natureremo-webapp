@@ -1,6 +1,3 @@
-// .button 1つ分の幅 (Button.module.scss の $size と同じ)
-$buttonSize: min(20vmin, 200px);
-
 .buttons_tv {
   width: 100%;
   // 実際のテレビのリモコンに近い配置にする。グループは ButtonsTV.tsx の LAYOUT 参照
@@ -9,24 +6,17 @@ $buttonSize: min(20vmin, 200px);
     flex-direction: column;
     align-items: center;
   }
-  .top, .input, .menu, .colors, .numbers, .playback, .record {
+  .top, .input, .menu, .colors, .numbers, .playback {
     display: grid;
     justify-content: center;
     justify-items: center;
     align-items: center;
   }
-  .top, .input, .menu, .colors {
+  .top, .input, .menu, .colors, .playback {
     grid-template-columns: repeat(4, auto);
   }
   // 数字キーはリモコンと同じ 3 列
   .numbers {
-    grid-template-columns: repeat(3, auto);
-  }
-  // 5 列は画面幅と同じ幅になるため、横幅が足りないとき (画面より狭いコンテナなど) は折り返す
-  .playback {
-    grid-template-columns: repeat(auto-fit, minmax($buttonSize, $buttonSize));
-  }
-  .record {
     grid-template-columns: repeat(3, auto);
   }
   .main {

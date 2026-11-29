@@ -115,6 +115,15 @@ test('direction buttons form a cross with ok in the center', () => {
   expect(center.querySelector('svg text')!.textContent).toBe('test_ok');
 });
 
+test('playback buttons are two rows of four', () => {
+  // 前・早戻し・早送り・次 / 再生・一時停止・停止・録画。4 列のグリッドなのでこの順で 2 列になる
+  const { container } = renderTV(layoutButtons(['stop', 'next', 'record', 'fast-rewind', 'play', 'prev', 'pause', 'fast-forward']));
+  expect(labelsIn(container, styles.playback)).toEqual([
+    'test_prev', 'test_fast-rewind', 'test_fast-forward', 'test_next',
+    'test_play', 'test_pause', 'test_stop', 'test_record',
+  ]);
+});
+
 test('standard buttons are all placed in the remote layout', () => {
   const data: RemoAPI.Appliance = { id: "test", type: "TV", tv: { buttons: tvButtons }, signals: [] };
   const { container } = render(() => <ButtonsTV appliance={data} />);
@@ -122,7 +131,7 @@ test('standard buttons are all placed in the remote layout', () => {
   const sizes: [string, number][] = [
     [styles.top, 4], [styles.input, 4], [styles.channel, 2], [styles.volume, 2],
     [styles.menu, 7], [styles.colors, 4], [styles.numbers, 12],
-    [styles.playback, 5], [styles.record, 3], [styles.direction, 5],
+    [styles.playback, 8], [styles.direction, 5],
   ];
   sizes.forEach(([group, size]) => expect(groupSize(container, group)).toBe(size));
   expect(container.querySelector(`.${styles.other}`)).toBeNull();
