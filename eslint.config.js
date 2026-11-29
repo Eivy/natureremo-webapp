@@ -5,7 +5,7 @@ import solid from "eslint-plugin-solid/configs/typescript";
 
 export default [
   {
-    ignores: ["dist/", "node_modules/", "app/", "src/__tests__/", "src/setupProxy.js"],
+    ignores: ["dist/", "node_modules/", "coverage/", "src/__tests__/"],
   },
   js.configs.recommended,
   {
